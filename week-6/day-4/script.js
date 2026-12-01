@@ -32,11 +32,33 @@ const characterList = document.getElementById("character-list");
 //        ERROR:    wrap it all in try/catch. In the catch: console.log(error); and a friendly message.
 // Check: 2 summary cards (20, 15) and 20 character cards with pictures.
 
-const url = "";
+const url = "https://rickandmortyapi.com/api/character";
 
 
 async function loadCharacters() {
   // Step 1 goes here
+
+  const response = await fetch(url);
+
+  if(!response.ok){
+    console.log("Something went wrong with fetch")
+    return;
+  }
+  try{
+    statusText.textContent = "Loading...";
+    const data = await response.json();
+    console.log(data);
+    const results = data.results;
+    statusText.textContent = "";
+    
+    showSummaries(results);
+    showCards(results);
+    
+  }catch(error){
+    console.log("ERROR!ERROR!ERROR!");
+    console.error(error);
+  }
+  
 
 }
 
@@ -60,8 +82,11 @@ function showSummaries(characters) {
   // Copy the example below it, then change: humans → dead, species → status, "Human" → "Dead"
   // Show how many with addSummary("Dead", dead.length).
   // Check: 6. That's the 6 gray cards.
-
-
+  const filtered = characters.filter((character)=>{
+    return character.status === "Dead";
+  });
+  addSummary("Dead", filtered.length);
+    
   // ---------- Step 3: map (CHANGE every one) ----------
   // EXAMPLE: turn 20 character objects into 20 names.
   // map runs the function once per character, and keeps whatever you RETURN.
@@ -74,21 +99,28 @@ function showSummaries(characters) {
   // Copy the example below it, then change:
   //   names → episodeCounts,  character.name → character.episode.length,  "Names:" → "Episodes:"
   // Check: the console shows Episodes: and 20 numbers, starting 51, 51, 42, 42...
+  console.log(filtered);
+
+  const mapped = characters.map((character)=>{
+    return character.episode.length;
+  })
+
+  console.log(mapped);
 
 
   // ---------- Step 4: reduce (SQUISH into one) ----------
   // EXAMPLE: add up your episodeCounts from Step 3 (51 + 51 + 42 + ...).
   // total starts at 0 (the 0 at the end). Each time, return the new total.
   // It needs your Step 3, so it starts OFF. Turn it on: select the 4 lines below, press Ctrl+/ (Cmd+/ on a Mac).
-  // const totalEpisodes = episodeCounts.reduce(function (total, number) {
-  //   return total + number;
-  // }, 0);
-  // addSummary("Episodes, all added up", totalEpisodes);
+  const totalEpisodes = mapped.reduce(function (total, number) {
+    return total + number;
+  }, 0);
+  addSummary("Episodes, all added up", totalEpisodes);
 
   // YOUR TURN: the AVERAGE episodes per character (total ÷ 20, rounded). Write this one line:
-  //   addSummary("Average episodes", Math.round(totalEpisodes / episodeCounts.length));
+  addSummary("Average episodes", Math.round(totalEpisodes / mapped.length));
   // Check: a card that says 12.
-
+    
 }
 
 
