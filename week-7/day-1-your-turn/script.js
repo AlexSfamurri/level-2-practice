@@ -26,7 +26,18 @@ let myList = [];
 //       - put addButton inside row, then row inside results
 //   - After the function: searchButton calls search on click.
 
+async function search() {
+    const url = `https://openlibrary.org/search.json?q=${searchBox.value}`;
 
+    const response = await fetch(url);
+
+    if(!response.ok){
+        console.log("ERROR!ERROR!ERROR!");
+        console.log("response railed");
+        return;
+    }
+    
+}
 
 // Step 2: add a name to myList, and save it
 //   - Make a function called addToList that takes name.
