@@ -56,7 +56,8 @@ let myList = [];
 
 async function search() {
     const url = `https://openlibrary.org/search.json?q=${searchBox.value}`;
-
+    try{
+        
     const response = await fetch(url);
 
     if(!response.ok){
@@ -73,6 +74,10 @@ async function search() {
     items.forEach(item => {
         results.appendChild(makeCard(item));
     });
+    }catch(error){
+        console.log("ERROR!ERROR!ERROR!");
+        console.error(error);
+    }
 }
 
 function makeCard(item) {
@@ -155,3 +160,57 @@ if (saved) {
 }
 
 showList();
+
+const noteName = document.getElementById("note-name");
+const noteStars = document.getElementById("note-stars");
+const noteText = document.getElementById("note-text");
+const noteSaveButton = document.getElementById("note-save");
+const notesBox = document.getElementById("notes");
+
+let notes = [];
+
+function saveNote() {
+    const note = {
+        name: noteName.value,
+        stars: Number(noteStars.value),
+        text: noteText.value,
+    }
+    notes.unshift(note);
+
+    localStorage.setItem("notes", JSON.stringify(notes));
+    
+    showNotes();
+}
+noteSaveButton.addEventListener("click",saveNote);
+
+function showNotes() {
+    notesBox.textContent = "";
+
+    notes.forEach((note)=>{
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-xl shadow p-4";
+
+        const title = document.createElement("h3");
+        title.textContent = note.name;
+
+        const stars = document.createElement("p");
+        stars.textContent = "★".repeat(note.stars);
+
+        const text = document.createElement("p");
+        text.textContent = note.text;
+
+        card.appendChild(title);
+        card.appendChild(stars);
+        card.appendChild(text);
+        notesBox.appendChild(card);
+
+    })
+}
+
+const savedNotes = localStorage.getItem("notes");
+
+if(savedNotes){
+    notes = JSON.parse(savedNotes);
+}
+
+showNotes();
