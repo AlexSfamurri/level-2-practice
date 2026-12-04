@@ -36,7 +36,15 @@ async function search() {
         console.log("response railed");
         return;
     }
-    
+
+    const data = response.json();
+    console.log(data);
+
+    const items = data.docs;
+
+    items.forEach(item => {
+        
+    });
 }
 
 // Step 2: add a name to myList, and save it
