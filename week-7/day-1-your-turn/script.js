@@ -37,23 +37,41 @@ async function search() {
         return;
     }
 
-    const data = response.json();
+    const data = await response.json();
     console.log(data);
 
     const items = data.docs;
 
     items.forEach(item => {
-        
+        const name = item.title;
+        const row = document.createElement("li");
+        row.textContent = name;
+        const addButton = document.createElement("button");
+        addButton.textContent = "★ Add";
+        addButton.addEventListener("click", ()=>addToList(name));
+        row.appendChild(addButton);
+        results.appendChild(row);
     });
 }
 
+searchButton.addEventListener("click", search);
+
+clearButton.addEventListener("click",()=>{
+    myList=[];
+    localStorage.removeItem("myList");
+    showList();
+});
 // Step 2: add a name to myList, and save it
 //   - Make a function called addToList that takes name.
 //   - Push name into myList.
 //   - Save myList in localStorage as "myList" (use JSON.stringify).
 //   - Call showList().
 
-
+function addToList(name){
+    myList.push(name);
+    localStorage.setItem("myList", JSON.stringify(myList));
+    showList();
+}
 
 // Step 3: show my list
 //   - Make a function called showList.
@@ -61,9 +79,23 @@ async function search() {
 //   - forEach over myList: make an li called row with the text name.
 //     Add row to myListBox.
 
-
+function showList() {
+    myListBox.textContent = "";
+    myList.forEach((name)=>{
+        const row = document.createElement("li");
+        row.textContent = name;
+        myListBox.appendChild(row);
+    })
+}
 
 // Step 4: load my list when the page opens (not inside a function)
 //   - Get "myList" from localStorage into a variable called saved.
 //   - If saved has something, JSON.parse it into myList.
 //   - Call showList().
+const saved = localStorage.getItem("myList");
+
+if (saved) {
+    myList = JSON.parse(saved);
+}
+
+showList();
